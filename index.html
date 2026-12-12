@@ -797,7 +797,7 @@
   @media (max-width:560px){
     .trackbanner{gap:8px;padding:0 10px}
     .trackbanner .tb-main{font-size:14.5px}
-    .trackbanner .tb-sub{font-size:12px;max-width:38%}
+    .trackbanner .tb-sub{font-size:12px;max-width:30%}
     body.big .trackbanner .tb-main{font-size:16px}
   }
   /* --- Active Aero 格（取代舊 DRS 格）--- */
@@ -805,6 +805,95 @@
   .pedal .aerolabel{flex:0 0 auto;font-weight:800;color:var(--text);white-space:nowrap}
   .pedal .aeroval{font-weight:700}
   .pedal .aeroval.on{color:var(--cyan)}
+
+  /* --- 版面穩定（修重播跟車上下跳）：所有會隨數據變嘅區塊固定高度，
+         文字單行截斷或固定行數，唔俾內容推郁下面嘅版面；
+         關閉 scroll anchoring，避免瀏覽器自動補償捲動位置造成來回跳 --- */
+  html,body,.wrap{overflow-anchor:none}
+  .trackbanner{flex-wrap:nowrap}
+  .panel h2{height:26px;line-height:26px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+  body.big .panel h2{height:29px;line-height:29px}
+  .followbar{height:44px}
+  .onboard-chips{height:48px}
+  .mapbox svg{max-height:62svh}
+  .mapnote{height:30px;min-height:30px;flex-wrap:nowrap;overflow:hidden;align-items:center}
+  .mapnote>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mapnote>span:first-child{flex:1 1 auto}
+  .mapnote>span:last-child{flex:0 1 auto;text-align:right}
+  .cockpit .gauge{height:96px;overflow:hidden}
+  .cockpit .gauge.wide{height:140px}
+  body.big .cockpit .gauge{height:102px}
+  body.big .cockpit .gauge.wide{height:150px}
+  .gauge .k{height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.big .gauge .k{height:21px;line-height:21px}
+  .pedal{height:20px}
+  body.big .pedal{height:22px}
+  .pedal .aeroval{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .sochead{height:28px;flex-wrap:nowrap;overflow:hidden}
+  .sochead .k{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .socrow{flex-wrap:nowrap;height:46px;min-height:46px;overflow:hidden}
+  body.big .socrow{height:54px;min-height:54px}
+  .socbig{flex:0 0 auto}
+  .socmj{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sockw{flex:0 0 auto;min-width:78px;text-align:right;white-space:nowrap}
+  .socsub{height:38px;min-height:38px;overflow:hidden;align-items:flex-start}
+  body.big .socsub{height:42px;min-height:42px}
+  #ckSocDesc{flex:1 1 auto;min-width:0;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+  .socsub .ticks{white-space:nowrap;padding-top:1px}
+  .cardgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat{height:66px;min-height:66px;overflow:hidden}
+  body.big .stat{height:76px;min-height:76px}
+  .stat .k{height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.big .stat .k{height:21px;line-height:21px}
+  .stat .v{height:26px;line-height:26px;overflow:hidden;text-overflow:ellipsis}
+  body.big .stat .v{height:29px;line-height:29px}
+  @media (max-width:560px){ .cardgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
+  .srow{grid-template-columns:34px minmax(0,1fr) auto;height:60px;overflow:hidden}
+  body.big .srow{height:68px}
+  .srow .who{overflow:hidden}
+  .srow .gaps{min-width:64px}
+  .srow .gaps .g1,.srow .gaps .g2{white-space:nowrap}
+  .dchip{max-width:100%}
+  .dchip .full{overflow:hidden;text-overflow:ellipsis}
+  .teamrow{height:19px;overflow:hidden}
+  body.big .teamrow{height:21px}
+  .teamrow .team{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .socmini{white-space:nowrap}
+  .standnote{height:38px;min-height:38px;display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+  body.big .standnote{height:44px;min-height:44px}
+  @media (max-width:560px){
+    .standnote{height:55px;min-height:55px;-webkit-line-clamp:3}
+    body.big .standnote{height:64px;min-height:64px}
+  }
+  .strip{height:48px;min-height:48px}
+  .strip .cell{overflow:hidden}
+  .strip .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #flagCell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:560px){
+    .strip{height:66px;min-height:66px}
+    body.big .strip{height:72px;min-height:72px}
+    #flagCell{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;
+      -webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+  }
+  .statuscard .state{height:26px;line-height:26px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.big .statuscard .state{height:30px;line-height:30px}
+  .statuscard .detail{min-height:38px}
+  body.big .statuscard .detail{min-height:44px}
+  .btnrow{min-height:44px}
+  .battlesoc{height:20px;overflow:hidden;flex-wrap:nowrap;white-space:nowrap}
+  .radiorow .meta{height:44px;flex-wrap:nowrap;overflow:hidden}
+  .radiorow .meta .dchip{min-width:0}
+  .librow{flex-wrap:nowrap}
+  .librow select{flex:1 1 auto;min-width:0}
+  .librow button{flex:0 0 auto;white-space:nowrap}
+  #rpStatus{flex:1 1 120px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .speeds{flex-wrap:nowrap}
+  .rpmeta{height:26px;min-height:26px;flex-wrap:nowrap;overflow:hidden}
+  #rpLap{white-space:nowrap}
+  #rpLapPct{min-width:38px;text-align:right;white-space:nowrap}
+  details.glossary summary{height:44px}
 </style>
 </head>
 <body>
@@ -887,7 +976,7 @@
           <button data-zoom="mapLive" data-dir="0" class="reset" aria-label="地圖全圖">全圖</button>
         </div>
       </div>
-      <div class="mapnote"><span id="mapNote">GPS 位置</span><span data-en="Tap a driver to follow · drag when zoomed">撳車手圖示或排名可以跟車 · 放大後可拖動</span></div>
+      <div class="mapnote"><span id="mapNote">GPS 位置</span><span data-en="Tap a driver to follow · drag to pan">撳車手跟車 · 放大後可拖動</span></div>
     </div>
     <div class="panel battles">
       <h2 id="battleTitle">戰鬥偵測 <span class="en">BATTLES · 差距 &lt; 1 秒</span></h2>
@@ -1558,12 +1647,36 @@ function handleApiError(e){
   showBanner(apiErrorText(e)+keep);
 }
 
-/* 保留捲動位置咁重繪，避免每次更新彈返去頂 */
+/* 保留捲動位置咁重繪，避免每次更新彈返去頂。
+   注意：用戶捲緊/慣性捲動期間，scrollY 本身不斷變，呢陣強制
+   scrollTo 拉返轉頭會令成版上下跳兼殺死慣性——所以用戶捲緊嗰陣
+   絕對唔掂 window 捲動；只有文件高度真係俾重繪改咗、又冇人捲緊，
+   先至還原位置。隱藏分頁入面嘅重繪唔會改版面高度，直接跳過。 */
+var userScrollAt=0,userTouchEndAt=0,userTouching=false,ownScrollAt=0;
+window.addEventListener("scroll",function(){
+  if(Date.now()-ownScrollAt>80) userScrollAt=Date.now();
+},{passive:true});
+window.addEventListener("touchstart",function(){ userTouching=true; },{passive:true});
+window.addEventListener("touchend",function(){ userTouching=false; userTouchEndAt=Date.now(); },{passive:true});
+window.addEventListener("touchcancel",function(){ userTouching=false; userTouchEndAt=Date.now(); },{passive:true});
+window.addEventListener("wheel",function(){ userScrollAt=Date.now(); },{passive:true});
+function setText(el,txt){ if(el&&el.textContent!==txt) el.textContent=txt; }
+function setBarW(el,pct){ var w=pct+"%"; if(el&&el.style.width!==w) el.style.width=w; }
 function preserveScroll(el,fn){
   var st=el?el.scrollTop:0, sl=el?el.scrollLeft:0, wy=window.scrollY;
+  var visible=!el||el.offsetParent!==null;
+  var docH=visible?document.documentElement.scrollHeight:0;
   fn();
-  if(el){ el.scrollTop=st; el.scrollLeft=sl; }
-  if(Math.abs(window.scrollY-wy)>1){
+  if(el){
+    if(el.scrollTop!==st) el.scrollTop=st;
+    if(el.scrollLeft!==sl) el.scrollLeft=sl;
+  }
+  if(!visible) return;
+  var now=Date.now();
+  var userScrolling=userTouching||now-userTouchEndAt<1000||now-userScrollAt<300;
+  if(!userScrolling&&document.documentElement.scrollHeight!==docH&&
+     Math.abs(window.scrollY-wy)>1){
+    ownScrollAt=Date.now();
     var de=document.documentElement, prev=de.style.scrollBehavior;
     de.style.scrollBehavior="auto";
     window.scrollTo(0,wy);
@@ -1699,6 +1812,12 @@ function sessionNameZh(name){
   return map[name]||name;
 }
 function renderHeader(){
+  var hsig=(S.session?S.session.session_key:"none")+"|"+
+    (S.meeting?S.meeting.meeting_name:"")+"|"+RP.started+"|"+
+    (typeof snapShowing==="function"&&snapShowing())+"|"+S.live+"|"+
+    S.liveProvisional+"|"+S.finishedFlag+"|"+(window.PREFS?PREFS.lang:"");
+  if(renderHeader._sig===hsig) return;
+  renderHeader._sig=hsig;
   if(!S.session){
     var en0=window.PREFS&&PREFS.lang==="en";
     $("standTitle").innerHTML=(en0?"Live timing":"即時排名")+' <span class="en">TIMING</span>';
@@ -2208,8 +2327,10 @@ function applyMapView(id){
     m.view={x:cx-w2/2,y:cy-h2/2,w:w2,h:h2};
   }
   m.svg.setAttribute("viewBox",m.view.x+" "+m.view.y+" "+m.view.w+" "+m.view.h);
-  m.svg.setAttribute("preserveAspectRatio","xMidYMid meet");
-  m.svg.classList.toggle("zoomed",id!=="mapFollow"&&m.zoom>1);
+  if(m.svg.getAttribute("preserveAspectRatio")!=="xMidYMid meet")
+    m.svg.setAttribute("preserveAspectRatio","xMidYMid meet");
+  var zoomed=id!=="mapFollow"&&m.zoom>1;
+  if(m.svg.classList.contains("zoomed")!==zoomed) m.svg.classList.toggle("zoomed",zoomed);
 }
 function bindMapPan(id){
   var m=maps[id]; if(!m||m.panBound) return;
@@ -2265,18 +2386,24 @@ function setMarkers(mapId,posByDriver,opts){
   var r=215*scale;
   Object.keys(m.markers).forEach(function(num){
     var mk=m.markers[num], p=posByDriver[num];
-    if(!p){ mk.g.style.display="none"; return; }
-    mk.g.style.display="";
-    mk.c.setAttribute("cx",p.x); mk.c.setAttribute("cy",-p.y); mk.c.setAttribute("r",r);
-    if(mk.hit){ mk.hit.setAttribute("cx",p.x); mk.hit.setAttribute("cy",-p.y); mk.hit.setAttribute("r",Math.max(r*1.9,300*scale)); }
+    if(!p){ if(mk.g.style.display!=="none") mk.g.style.display="none"; return; }
+    if(mk.g.style.display!=="") mk.g.style.display="";
+    mk.c.setAttribute("cx",p.x); mk.c.setAttribute("cy",-p.y);
+    if(mk.hit){ mk.hit.setAttribute("cx",p.x); mk.hit.setAttribute("cy",-p.y); }
     mk.t.setAttribute("x",p.x); mk.t.setAttribute("y",-p.y);
-    mk.t.setAttribute("font-size",185*scale);
     var dim=opts.dimOthers&&Number(num)!==opts.focus;
     var battle=opts.battles&&opts.battles[num];
-    mk.g.setAttribute("opacity",dim?0.28:1);
-    mk.c.setAttribute("stroke",battle?"#ffb020":(Number(num)===opts.focus?"#e10600":"#ffffff"));
-    mk.c.setAttribute("stroke-width",Number(num)===opts.focus?64*scale:(battle?52*scale:30*scale));
-    if(Number(num)===opts.focus) m.svg.appendChild(mk.g);
+    var msig=scale+"|"+(dim?1:0)+"|"+(battle?1:0)+"|"+(Number(num)===opts.focus?1:0);
+    if(mk._sig!==msig){
+      mk._sig=msig;
+      mk.c.setAttribute("r",r);
+      if(mk.hit) mk.hit.setAttribute("r",Math.max(r*1.9,300*scale));
+      mk.t.setAttribute("font-size",185*scale);
+      mk.g.setAttribute("opacity",dim?0.28:1);
+      mk.c.setAttribute("stroke",battle?"#ffb020":(Number(num)===opts.focus?"#e10600":"#ffffff"));
+      mk.c.setAttribute("stroke-width",Number(num)===opts.focus?64*scale:(battle?52*scale:30*scale));
+    }
+    if(Number(num)===opts.focus&&m.svg.lastChild!==mk.g) m.svg.appendChild(mk.g);
   });
 }
 function zoomFollowMap(center){
@@ -2926,7 +3053,7 @@ document.addEventListener("visibilitychange",function(){
 });
 function renderDataLine(){
   var el=$("dataLine");
-  if(!S.session){ el.textContent=S.errorStreak>0?"—":"連接緊公開數據來源…"; return; }
+  if(!S.session){ setText(el,S.errorStreak>0?"—":"連接緊公開數據來源…"); return; }
   var parts=[];
   var left=Math.max(0,Math.ceil((S.nextRefreshAt-Date.now())/1000));
   if(RP.started){
@@ -2961,7 +3088,7 @@ function renderDataLine(){
     parts.push("每分鐘檢查新場次");
   }
   if(S.errorStreak>0&&!snapShowing()) parts.push("更新失敗，會自動再試");
-  el.textContent=parts.join(" · ");
+  setText(el,parts.join(" · "));
 }
 setInterval(renderDataLine,1000);
 
@@ -3023,7 +3150,7 @@ function renderStandingsAt(t,intervalOverride){
     bindFollowClicks(el);
   }
   var battles=battlesFromRows(rows);
-  $("standNote").textContent=rows.length?
+  setText($("standNote"),rows.length?
     ((RP.started?"重播時刻 ":"同步時刻 ")+hktTimeFmt.format(t)+" HKT · 撳車手跟車"+
      (battles.length?" · 戰鬥 "+battles.length+" 組（琥珀色高亮）":" · 而家冇戰鬥")+
      /* 今場官方賽果計咗 NOR 賽後 +5 秒判罰（賽道上第 4、官方第 5）：
@@ -3031,7 +3158,7 @@ function renderStandingsAt(t,intervalOverride){
      (!RP.started&&S.session&&typeof SNAP!=="undefined"&&
       S.session.session_key===SNAP.session.session_key&&S.finishedFlag
       ?L(" · 賽道上名次；官方賽果計賽後判罰（NOR +5 秒跌至第 5），以賽果分頁為準",
-         " · On-track order; official result includes NOR's post-race +5s penalty (P5) — see Results tab"):"")):"";
+         " · On-track order; official result includes NOR's post-race +5s penalty (P5) — see Results tab"):"")):"");
   var bsig=battles.map(function(r){
       var ahead=rows[r.pos-2];
       return r.num+":"+r.interval+":"+socSig(socMap[r.num])+":"+
@@ -3127,7 +3254,7 @@ function trackStatusAt(t){
         detail:cls.vsc?tt("即將回復綠旗","Green flag imminent")
                       :tt("準備重新起步","Restart imminent")};
     return {kind:cls.vsc?"vsc":"sc",vsc:cls.vsc,sectors:sectors,
-      label:name+tt(" 出動中"," deployed")+lapText(sc.lap,tt("出動","")),
+      label:name+tt(" 出動中"," deployed")+lapText(sc.lap,""),
       short:name,
       detail:cls.vsc?tt("全場減速至指定速度，差距凍結","Field slowed to delta pace, gaps frozen")
                     :tt("全場跟安全車減速，差距拉近","Field bunched behind the safety car")};
@@ -3205,11 +3332,14 @@ function flagClass(f){ return f.replace(/[^A-Z]/g,""); }
 function renderWeatherFlagAt(t){
   var w=latestAt(S.weatherRows,t)||(S.weatherRows.length&&!RP.started?S.weatherRows[S.weatherRows.length-1]:null);
   if(w){
-    $("tempCell").innerHTML=Math.round(w.air)+'°<small>/</small>'+Math.round(w.track)+'°';
-    $("windCell").innerHTML=Math.round(w.humidity)+'%<small> · </small>'+Number(w.wind).toFixed(1)+'<small>m/s</small>';
-    $("rainCell").textContent=w.rain?"落緊雨":"冇雨";
+    var tempHtml=Math.round(w.air)+'°<small>/</small>'+Math.round(w.track)+'°';
+    if($("tempCell").dataset.html!==tempHtml){ $("tempCell").dataset.html=tempHtml; $("tempCell").innerHTML=tempHtml; }
+    var windHtml=Math.round(w.humidity)+'%<small> · </small>'+Number(w.wind).toFixed(1)+'<small>m/s</small>';
+    if($("windCell").dataset.html!==windHtml){ $("windCell").dataset.html=windHtml; $("windCell").innerHTML=windHtml; }
+    setText($("rainCell"),w.rain?"落緊雨":"冇雨");
   }else{
-    $("tempCell").textContent="—"; $("windCell").textContent="—"; $("rainCell").textContent="—";
+    setText($("tempCell"),"—"); setText($("windCell"),"—"); setText($("rainCell"),"—");
+    delete $("tempCell").dataset.html; delete $("windCell").dataset.html;
   }
   var status=trackStatusAt(t);
   var pillCls={green:"flag-GREEN",yellow:"flag-YELLOW",sector:"flag-YELLOW",
@@ -3295,55 +3425,59 @@ function selectFollow(num,switchTab){
 function renderSocGauge(info){
   var gauge=$("socGauge"); if(!gauge) return;
   if(!info){
-    gauge.className="socgauge soc-nodata";
-    $("ckSocState").textContent=L("冇數據","No data");
-    $("ckSocPct").textContent="—";
-    $("ckSocMj").textContent=L("冇 telemetry 數據","No telemetry data");
-    $("ckSocKw").textContent="";
-    $("ckSocBar").style.width="0%";
-    $("ckSocDesc").textContent=L("呢個時刻冇呢位車手嘅 telemetry，唔顯示假電量。",
-      "No telemetry for this driver at this moment — no fake charge shown.");
-    $("ckSocBarWrap").setAttribute("aria-label",L("估算電量：冇數據","Estimated battery: no data"));
+    if(gauge.className!=="socgauge soc-nodata") gauge.className="socgauge soc-nodata";
+    setText($("ckSocState"),L("冇數據","No data"));
+    setText($("ckSocPct"),"—");
+    setText($("ckSocMj"),L("冇 telemetry 數據","No telemetry data"));
+    setText($("ckSocKw"),"");
+    setBarW($("ckSocBar"),0);
+    setText($("ckSocDesc"),L("呢個時刻冇呢位車手嘅 telemetry，唔顯示假電量。",
+      "No telemetry at this moment — no fake charge shown."));
+    var aria0=L("估算電量：冇數據","Estimated battery: no data");
+    if($("ckSocBarWrap").getAttribute("aria-label")!==aria0)
+      $("ckSocBarWrap").setAttribute("aria-label",aria0);
     return;
   }
   var m=socStateMeta(info.state);
-  gauge.className="socgauge soc-"+info.state;
-  $("ckSocState").textContent=m.icon+" "+m.label;
-  $("ckSocPct").textContent=info.pct+"%";
-  $("ckSocMj").textContent="≈ "+info.mj.toFixed(1)+" / 4.0 MJ";
-  $("ckSocKw").textContent=(info.kw>0?"+":"")+Math.round(info.kw)+" kW";
-  $("ckSocBar").style.width=info.pct+"%";
+  var gcls="socgauge soc-"+info.state;
+  if(gauge.className!==gcls) gauge.className=gcls;
+  setText($("ckSocState"),m.icon+" "+m.label);
+  setText($("ckSocPct"),info.pct+"%");
+  setText($("ckSocMj"),"≈ "+info.mj.toFixed(1)+" / 4.0 MJ");
+  setText($("ckSocKw"),(info.kw>0?"+":"")+Math.round(info.kw)+" kW");
+  setBarW($("ckSocBar"),info.pct);
   var desc={
     charge:L("煞車 / 收油回收緊能量，電量上升。","Harvesting under braking / lift — charge rising."),
     deploy:L("加速部署緊電量，電量下降。","Deploying under acceleration — charge falling."),
     clip:L("油門全開但速度唔再升：電量低，部署停止（clipping）。",
-           "Full throttle but no more speed: battery low, deployment stopped (clipping)."),
+           "Full throttle, no more speed: clipping — deployment stopped."),
     idle:L("待機，冇明顯充放電。","Idle — no clear charge or deployment."),
     cruise:L("巡航，充放電大致平衡。","Cruising — charge and deployment roughly balanced.")
   };
-  $("ckSocDesc").textContent=desc[info.state]||desc.idle;
-  $("ckSocBarWrap").setAttribute("aria-label",
-    L("估算電量 ","Estimated battery ")+info.pct+"%，"+m.label);
+  setText($("ckSocDesc"),desc[info.state]||desc.idle);
+  var aria=L("估算電量 ","Estimated battery ")+info.pct+"%，"+m.label;
+  if($("ckSocBarWrap").getAttribute("aria-label")!==aria)
+    $("ckSocBarWrap").setAttribute("aria-label",aria);
 }
 function renderCockpit(sample,socInfo){
   renderSocGauge(socInfo||null);
   if(!sample){
-    $("ckSpeed").textContent="—"; $("ckGear").textContent="—";
-    $("ckRpm").style.width="0%"; $("ckRpmVal").textContent="";
-    $("ckThrottle").style.width="0%"; $("ckThrottleVal").textContent="—";
-    $("ckBrake").style.width="0%"; $("ckBrakeVal").textContent="—";
+    setText($("ckSpeed"),"—"); setText($("ckGear"),"—");
+    setBarW($("ckRpm"),0); setText($("ckRpmVal"),"");
+    setBarW($("ckThrottle"),0); setText($("ckThrottleVal"),"—");
+    setBarW($("ckBrake"),0); setText($("ckBrakeVal"),"—");
     renderAero(null);
     return;
   }
-  $("ckSpeed").textContent=sample.speed!=null?Math.round(sample.speed):"—";
-  $("ckGear").textContent=sample.gear!=null?(sample.gear===0?"N":sample.gear):"—";
+  setText($("ckSpeed"),sample.speed!=null?String(Math.round(sample.speed)):"—");
+  setText($("ckGear"),sample.gear!=null?(sample.gear===0?"N":String(sample.gear)):"—");
   var rpm=sample.rpm||0;
-  $("ckRpm").style.width=Math.min(100,rpm/150)+"%";
-  $("ckRpmVal").textContent=rpm?Math.round(rpm).toLocaleString()+" rpm":"";
+  setBarW($("ckRpm"),Math.min(100,rpm/150));
+  setText($("ckRpmVal"),rpm?Math.round(rpm).toLocaleString()+" rpm":"");
   var th=sample.throttle!=null?sample.throttle:0;
-  $("ckThrottle").style.width=th+"%"; $("ckThrottleVal").textContent=Math.round(th)+"%";
+  setBarW($("ckThrottle"),th); setText($("ckThrottleVal"),Math.round(th)+"%");
   var br=sample.brake!=null?sample.brake:0; if(br<=1&&br>0)br=br*100;
-  $("ckBrake").style.width=br+"%"; $("ckBrakeVal").textContent=br>0?"踩緊":"—";
+  setBarW($("ckBrake"),br); setText($("ckBrakeVal"),br>0?"踩緊":"—");
   renderAero(sample);
 }
 /* Active Aero（2026 取代 DRS）：OpenF1 未公開每部車 Corner / Straight
@@ -3367,7 +3501,8 @@ function renderAero(sample){
     txt=tt("冇公開數據","No public data");
   }
   if(el.textContent!==txt) el.textContent=txt;
-  el.className="aeroval"+(on?" on":" muted");
+  var acls="aeroval"+(on?" on":" muted");
+  if(el.className!==acls) el.className=acls;
 }
 function renderDriverCardAt(t,intervalOverride){
   var num=S.follow, el=$("driverCard");
@@ -3404,7 +3539,7 @@ function renderDriverCardAt(t,intervalOverride){
     stat(L("入站次數","Pit stops"),pitCount)+
     stat(L("車隊","Team"),'<span style="font-size:13.5px">'+esc((S.drivers[num]||{}).team_name||"—")+'</span>');
   if(el.dataset.sig!==html){ el.dataset.sig=html; el.innerHTML=html; }
-  if(me) $("followPos").textContent="P"+me.pos+" · "+fmtGap(me.gap,me.pos,t);
+  if(me) setText($("followPos"),"P"+me.pos+" · "+fmtGap(me.gap,me.pos,t));
 }
 
 /* ---------- team radio：重繪唔打斷播放、同時只播一條 ---------- */
@@ -3516,7 +3651,7 @@ function renderRadioChips(force){
 function renderRadio(){
   renderRadioChips();
   var cutoff=radioCutoff();
-  $("radioSub").textContent=RP.started?"重播模式 · 只顯示呢個時刻之前":"最新喺最上";
+  setText($("radioSub"),RP.started?"重播模式 · 只顯示呢個時刻之前":"最新喺最上");
   var q=($("radioSearch")?$("radioSearch").value:"").trim().toLowerCase();
   var favOnly=$("radioFavOnly")&&$("radioFavOnly").getAttribute("aria-pressed")==="true";
   var rows=S.radio.filter(function(r){
@@ -3744,12 +3879,14 @@ function rpInit(){
   updateReplayUI();
 }
 function updateReplayUI(){
-  $("syncBar").className="syncbar"+(RP.started?" show":"");
-  $("rpExit").className="exitbtn"+(RP.started?" show":"");
+  var sbc="syncbar"+(RP.started?" show":"");
+  if($("syncBar").className!==sbc) $("syncBar").className=sbc;
+  var exc="exitbtn"+(RP.started?" show":"");
+  if($("rpExit").className!==exc) $("rpExit").className=exc;
   if(RP.started)
-    $("syncBarText").textContent=(typeof snapShowing==="function"&&snapShowing())
+    setText($("syncBarText"),(typeof snapShowing==="function"&&snapShowing())
       ?"快照重播：全頁同步顯示 "+hktTimeFmt.format(RP.t)+" HKT 時刻（內嵌快照，資料時間 "+snapTimeText()+"），唔會劇透之後嘅賽況。"
-      :"重播模式：全頁同步顯示 "+hktTimeFmt.format(RP.t)+" HKT 時刻，唔會劇透之後嘅賽況。";
+      :"重播模式：全頁同步顯示 "+hktTimeFmt.format(RP.t)+" HKT 時刻，唔會劇透之後嘅賽況。");
   if(window.renderTrackBanner) renderTrackBanner();
   renderHeader();
 }
@@ -3858,27 +3995,28 @@ function rpRenderFrame(){
     return;
   }
   var idx=rpChunkIndex(RP.t), chunk=RP.cache[idx];
-  $("rpElapsed").textContent=fmtClock(RP.t-RP.start);
-  $("rpClock").textContent=hktTimeFmt.format(RP.t)+" HKT";
+  setText($("rpElapsed"),fmtClock(RP.t-RP.start));
+  setText($("rpClock"),hktTimeFmt.format(RP.t)+" HKT");
   var seek=$("rpSeek");
-  if(document.activeElement!==seek)
-    seek.value=Math.round((RP.t-RP.start)/Math.max(1,RP.end-RP.start)*10000);
+  var seekVal=Math.round((RP.t-RP.start)/Math.max(1,RP.end-RP.start)*10000);
+  if(document.activeElement!==seek&&Number(seek.value)!==seekVal)
+    seek.value=seekVal;
   if(!chunk){
-    $("rpStatus").textContent=snapShowing()
+    setText($("rpStatus"),snapShowing()
       ?L("快照重播載入緊…","Loading snapshot replay…")
-      :"載入緊呢段數據…";
+      :"載入緊呢段數據…");
     if(RP.started){
       rpLoadChunk(idx).then(function(){ rpRenderFrame(); }).catch(function(){});
       if(S.follow&&S.drivers[S.follow]){
         RP._note=null;
-        $("followNote").textContent="跟緊 "+S.drivers[S.follow].full_name+" · 載入緊呢段重播數據…";
+        setText($("followNote"),"跟緊 "+S.drivers[S.follow].full_name+" · 載入緊呢段重播數據…");
       }
     }
     return;
   }
   rpEnsureCar(idx,chunk);
-  $("rpStatus").textContent=(chunk.snap?L("快照重播 · ","Snapshot replay · "):"")+
-    (RP.t>=RP.end?"重播完結":(RP.playing?("播放緊 "+RP.speed+"x"):"已暫停"));
+  setText($("rpStatus"),(chunk.snap?L("快照重播 · ","Snapshot replay · "):"")+
+    (RP.t>=RP.end?"重播完結":(RP.playing?("播放緊 "+RP.speed+"x"):"已暫停")));
   var posByDriver={};
   Object.keys(chunk.loc).forEach(function(num){
     var p=sampleAt(chunk.loc[num],RP.t);
@@ -5033,9 +5171,10 @@ function updateReplayLap(rows){
     L("圈數 —","Lap —");
   if(text!==lastLapText){ lastLapText=text; el.textContent=text; }
   var pct=total&&lap?Math.max(0,Math.min(100,Math.round(lap/total*100))):0;
-  $("rpLapFill").style.width=pct+"%";
-  $("rpLapBar").setAttribute("aria-valuenow",pct);
-  $("rpLapPct").textContent=pct?pct+"%":"";
+  setBarW($("rpLapFill"),pct);
+  if($("rpLapBar").getAttribute("aria-valuenow")!==String(pct))
+    $("rpLapBar").setAttribute("aria-valuenow",pct);
+  setText($("rpLapPct"),pct?pct+"%":"");
 }
 
 /* 防劇透：重播/直播期間入賽果先警告 */
