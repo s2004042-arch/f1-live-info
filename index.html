@@ -1651,15 +1651,30 @@ function handleApiError(e){
    注意：用戶捲緊/慣性捲動期間，scrollY 本身不斷變，呢陣強制
    scrollTo 拉返轉頭會令成版上下跳兼殺死慣性——所以用戶捲緊嗰陣
    絕對唔掂 window 捲動；只有文件高度真係俾重繪改咗、又冇人捲緊，
-   先至還原位置。隱藏分頁入面嘅重繪唔會改版面高度，直接跳過。 */
-var userScrollAt=0,userTouchEndAt=0,userTouching=false,ownScrollAt=0;
+   先至還原位置。隱藏分頁入面嘅重繪唔會改版面高度，直接跳過。
+   護欄要夠長：捲完即刻嗰陣 scroll 事件可能仲未派到主執行緒，
+   wy 讀到嘅係捲之前嘅舊位置，跟住還原就會彈返轉頭（實測捲完
+   150ms 內彈返 13–557px）。所以用戶捲動/觸摸/滾輪之後 2 秒內
+   一律唔還原；touchmove/wheel 喺 scroll 事件之前已經更新時間戳，
+   蓋得住事件延遲。還原係同步執行、冇 pending 還原要取消，任何
+   用戶捲動都會令之後嘅重繪跳過還原。 */
+var SCROLL_GUARD_MS=2000;
+var userScrollAt=0,userTouchEndAt=0,userTouching=false,ownScrollAt=0,ownScrollY=-1;
 window.addEventListener("scroll",function(){
-  if(Date.now()-ownScrollAt>80) userScrollAt=Date.now();
+  /* 自己還原觸發嘅 scroll 唔計用戶捲動；但還原後即刻俾用戶捲去
+     另一個位置，就要當用戶捲動，唔好俾 80ms 窗口吞咗。 */
+  if(Date.now()-ownScrollAt>80||Math.abs(window.scrollY-ownScrollY)>1)
+    userScrollAt=Date.now();
 },{passive:true});
-window.addEventListener("touchstart",function(){ userTouching=true; },{passive:true});
-window.addEventListener("touchend",function(){ userTouching=false; userTouchEndAt=Date.now(); },{passive:true});
-window.addEventListener("touchcancel",function(){ userTouching=false; userTouchEndAt=Date.now(); },{passive:true});
+window.addEventListener("touchstart",function(){ userTouching=true; userScrollAt=Date.now(); },{passive:true});
+window.addEventListener("touchmove",function(){ userScrollAt=Date.now(); },{passive:true});
+window.addEventListener("touchend",function(){ userTouching=false; userTouchEndAt=Date.now(); userScrollAt=Date.now(); },{passive:true});
+window.addEventListener("touchcancel",function(){ userTouching=false; userTouchEndAt=Date.now(); userScrollAt=Date.now(); },{passive:true});
 window.addEventListener("wheel",function(){ userScrollAt=Date.now(); },{passive:true});
+window.addEventListener("keydown",function(e){
+  if(e.key==="PageDown"||e.key==="PageUp"||e.key==="Home"||e.key==="End"||
+     e.key==="ArrowDown"||e.key==="ArrowUp"||e.key===" ") userScrollAt=Date.now();
+},{passive:true});
 function setText(el,txt){ if(el&&el.textContent!==txt) el.textContent=txt; }
 function setBarW(el,pct){ var w=pct+"%"; if(el&&el.style.width!==w) el.style.width=w; }
 function preserveScroll(el,fn){
@@ -1673,10 +1688,11 @@ function preserveScroll(el,fn){
   }
   if(!visible) return;
   var now=Date.now();
-  var userScrolling=userTouching||now-userTouchEndAt<1000||now-userScrollAt<300;
+  var userScrolling=userTouching||now-userTouchEndAt<SCROLL_GUARD_MS||
+    now-userScrollAt<SCROLL_GUARD_MS;
   if(!userScrolling&&document.documentElement.scrollHeight!==docH&&
      Math.abs(window.scrollY-wy)>1){
-    ownScrollAt=Date.now();
+    ownScrollAt=Date.now(); ownScrollY=wy;
     var de=document.documentElement, prev=de.style.scrollBehavior;
     de.style.scrollBehavior="auto";
     window.scrollTo(0,wy);
