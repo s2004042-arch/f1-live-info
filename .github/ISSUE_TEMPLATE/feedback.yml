@@ -1,0 +1,39 @@
+name: 俾意見 / 報問題
+description: 回饋公開，請勿寫個人資料
+title: "[回饋] "
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: 類型
+      options:
+        - 出錯 / 用唔到
+        - 改善建議
+        - 其他意見
+    validations:
+      required: true
+  - type: dropdown
+    id: tab
+    attributes:
+      label: 邊個分頁
+      options:
+        - 賽況
+        - 跟車
+        - 重播
+        - Team Radio
+        - 對比
+        - 賽果積分
+        - 賽程
+        - 設定
+        - 其他
+  - type: textarea
+    id: detail
+    attributes:
+      label: 發生咩事 / 你嘅建議
+      description: 請勿寫個人資料
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 裝置同瀏覽器（例如 iPhone Safari）
