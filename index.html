@@ -763,6 +763,48 @@
     .socmini .socbar i,.socbigbar i{transition:none}
     .soc-clip .socico{animation:none}
   }
+
+  /* --- 賽道狀態橫額：全分頁、固定高度，安全車一出即刻見到 --- */
+  .trackbanner{display:flex;align-items:center;gap:10px;height:48px;margin:10px 0 2px;
+    padding:0 12px;border:1px solid var(--line);border-radius:4px 12px 4px 12px;
+    background:var(--panel);color:var(--muted);overflow:hidden;
+    box-shadow:0 8px 20px rgba(0,0,0,.35)}
+  .trackbanner .tb-flag{flex:0 0 auto;width:26px;height:18px;clip-path:polygon(0 0,100% 12%,100% 88%,0 100%);
+    background:var(--panel3)}
+  .trackbanner .tb-main{flex:1;min-width:0;font-size:15.5px;font-weight:800;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .trackbanner .tb-sub{flex:0 1 auto;min-width:0;font-size:12.5px;font-weight:600;opacity:.85;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+  .trackbanner.tb-green{background:#0d3d22;border-color:#1d7a44;color:#b9ffd2}
+  .trackbanner.tb-green .tb-flag{background:var(--green)}
+  .trackbanner.tb-yellow,.trackbanner.tb-sector{background:#4a3800;border-color:#a87600;color:#ffe9a8}
+  .trackbanner.tb-yellow .tb-flag,.trackbanner.tb-sector .tb-flag{background:#ffd23e}
+  .trackbanner.tb-sc{background:#ffb020;border-color:#ffd23e;color:#1a1200}
+  .trackbanner.tb-sc .tb-flag{background:#1a1200}
+  .trackbanner.tb-vsc{background:repeating-linear-gradient(45deg,#4a3800 0 14px,#33270a 14px 28px);
+    border-color:#ffb020;color:#ffe9a8}
+  .trackbanner.tb-vsc .tb-flag{background:#ffd23e}
+  .trackbanner.tb-ending{background:linear-gradient(90deg,#4a3800,#1d4a26);border-color:#a87600;color:#ffe9a8}
+  .trackbanner.tb-ending .tb-flag{background:linear-gradient(90deg,#ffd23e 50%,var(--green) 50%)}
+  .trackbanner.tb-red{background:#a30d07;border-color:#ff5147;color:#ffe1de}
+  .trackbanner.tb-red .tb-flag{background:#fff}
+  .trackbanner.tb-chequered{background:#f2f2f6;border-color:#fff;color:#111}
+  .trackbanner.tb-chequered .tb-flag{background:var(--checker);background-size:9px 9px}
+  .trackbanner.tb-none,.trackbanner.tb-checking{background:var(--panel);color:var(--muted)}
+  body.big .trackbanner{height:54px}
+  body.big .trackbanner .tb-main{font-size:17.5px}
+  body.big .trackbanner .tb-sub{font-size:14px}
+  @media (max-width:560px){
+    .trackbanner{gap:8px;padding:0 10px}
+    .trackbanner .tb-main{font-size:14.5px}
+    .trackbanner .tb-sub{font-size:12px;max-width:38%}
+    body.big .trackbanner .tb-main{font-size:16px}
+  }
+  /* --- Active Aero 格（取代舊 DRS 格）--- */
+  .pedal.aerorow{align-items:baseline}
+  .pedal .aerolabel{flex:0 0 auto;font-weight:800;color:var(--text);white-space:nowrap}
+  .pedal .aeroval{font-weight:700}
+  .pedal .aeroval.on{color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -796,6 +838,7 @@
 </header>
 
 <div class="wrap">
+  <div class="trackbanner tb-none" id="trackBanner" role="status" aria-live="polite" aria-label="賽道狀態"><span class="tb-flag" aria-hidden="true"></span><span class="tb-main" id="trackBannerMain">賽道狀態載入中…</span><span class="tb-sub" id="trackBannerSub"></span></div>
   <div class="loading" id="bootLoading"><div class="spinner"></div>攞緊最新一場賽事資料…</div>
 
   <section class="tab active" id="tab-live" role="tabpanel" aria-labelledby="tabbtn-live" aria-label="賽況">
@@ -856,10 +899,11 @@
         <dt data-en="Gap">差距 Gap</dt><dd data-en="Seconds behind the leader. Interval is the gap to the car ahead; under 1s means a battle.">同領先車手相差幾多秒；「前車」係同前面嗰架嘅差距，少過 1 秒就係戰鬥中。</dd>
         <dt data-en="Sector">分段 Sector</dt><dd data-en="The track is split into S1 / S2 / S3, each timed separately.">賽道分三段 S1 / S2 / S3，每段計時，邊段慢一目了然。</dd>
         <dt data-en="Tyres">輪胎</dt><dd data-en="S soft (fast, fragile), M medium, H hard (slow, durable), I intermediate, W wet. Named in text beside the timing.">S 軟胎（快但唔耐用）、M 中性胎、H 硬胎（慢但耐用）、I 半雨胎、W 雨胎。排名旁邊會寫明，唔使靠顏色估。</dd>
-        <dt>SC / VSC</dt><dd data-en="Safety car / virtual safety car: field slows after an incident, gaps compress.">安全車 / 虛擬安全車：賽道有事故時全場減速，差距會被拉近。</dd>
+        <dt>SC / VSC</dt><dd data-en="Safety car / virtual safety car: field slows after an incident, gaps compress. The track-status banner at the top of every tab shows whether SC / VSC is out.">安全車 / 虛擬安全車：賽道有事故時全場減速，差距會被拉近。頁頂賽道狀態橫額會顯示有冇出安全車 / 虛擬安全車，每個分頁都睇到。</dd>
         <dt data-en="Pit stop">入站 Pit</dt><dd data-en="Tyre change in the pit lane: ~2–3s stationary, ~20s lost overall.">返維修站換胎，通常用 2–3 秒換胎，但進出維修道會蝕約 20 秒。</dd>
         <dt data-en="Est. battery">估算電量</dt><dd data-en="F1 and OpenF1 do not publish real battery charge or ERS deployment. This estimate integrates a physics model over public telemetry (speed, throttle, brake, rpm): braking/lifting harvests, accelerating deploys, full throttle with no speed gain means clipping (battery low, deployment stopped). Usable window about 4 MJ, MGU-K capped at 350 kW, corrected toward mid-charge each lap. Timing is roughly right; the percentage can be off by ten-plus points.">F1 同 OpenF1 唔公開真實電池電量同 ERS 部署。呢度用公開 telemetry（速度、油門、煞車、轉速）加物理模型積分估算：煞車/收油回收、出彎加速部署、油門全開但速度唔再升即係 clipping（電量低、停止部署）。可用窗口約 4 MJ，MGU-K 上限 350 kW，每圈向中間值校正。充放電時機大致可信，百分比誤差可達十幾個百分點。</dd>
-        <dt>DRS</dt><dd data-en="Former overtaking aid; removed under 2026 rules, so the dashboard shows no data.">舊制超車輔助翼；2026 新例已取消，所以儀表顯示冇數據。</dd>
+        <dt>Active Aero</dt><dd data-en="Replaces DRS from 2026: front and rear wings move together — Corner Mode (high downforce for corners) and Straight Mode (low drag on straights), usable every lap in set zones without needing to be close to the car ahead. OpenF1 does not publish each car's live mode, so the cockpit honestly shows no public data instead of guessing.">2026 年取代 DRS 嘅主動空氣動力：前後翼一齊郁，Corner Mode 高下壓力入彎、Straight Mode 低阻力直路，每圈指定路段可用，唔使跟近前車。OpenF1 未公開每部車即時模式，所以駕駛艙如實顯示「冇公開數據」，唔會估。</dd>
+        <dt>Manual Override</dt><dd data-en="The 2026 overtaking aid that takes over DRS's old job: extra electrical deployment when close behind the car ahead (about one second). Real deployment is not published either — the battery figure here is a model estimate only.">2026 年接替 DRS 超車作用嘅額外電力部署：跟近前車約一秒內可以用額外電量進攻。實際部署同電量一樣冇公開數據，呢度嘅電量只係模型估算。</dd>
       </dl>
     </details>
   </section>
@@ -891,7 +935,7 @@
           <div class="barwrap"><div class="barfill" id="ckRpm" style="background:linear-gradient(90deg,#35c4e8,#ffb020,#e10600)"></div></div>
           <div class="pedal"><span style="width:34px" data-en="Thr">油門</span><div class="barwrap"><div class="barfill" id="ckThrottle" style="background:var(--green)"></div></div><span class="num" id="ckThrottleVal" style="width:42px;text-align:right">—</span></div>
           <div class="pedal"><span style="width:34px" data-en="Brk">煞車</span><div class="barwrap"><div class="barfill" id="ckBrake" style="background:var(--red)"></div></div><span class="num" id="ckBrakeVal" style="width:42px;text-align:right">—</span></div>
-          <div class="pedal" id="drsRow"><span style="width:34px">DRS</span><span id="ckDrs" class="muted">冇數據</span></div>
+          <div class="pedal aerorow" id="aeroRow" title="Active Aero：Corner Mode 高下壓力入彎、Straight Mode 低阻力直路；OpenF1 未公開每部車即時模式"><span class="aerolabel">Active Aero</span><span id="ckAero" class="aeroval muted">冇公開數據</span></div>
         </div>
       </div>
       <div class="socgauge soc-nodata" id="socGauge">
@@ -1435,7 +1479,7 @@ var S={
   dataEnd:0, lastDataAt:0,
   positionRows:[], posByDriver:{}, intervalByDriver:{},
   stints:{}, stintsAll:[], pits:{}, weatherRows:[], raceControl:[], radio:[],
-  radioLoaded:false, rcLoaded:false, radioSeenMax:0,
+  radioLoaded:false, rcLoaded:false, rcComplete:false, radioSeenMax:0,
   locBuf:{}, carBuf:{}, playhead:0, lastCarAt:0, carAllKey:null,
   follow:null, followChosen:false, lapsCache:{}, lapsFetchedAt:{}, lapsAll:null,
   outline:null, bounds:null, outlineLoading:false, outlineRetryAt:0,
@@ -1452,7 +1496,7 @@ function resetSessionData(){
   /* 跨場次：清走上一場所有數據，唔會沿用舊圈速/舊賽道/舊重播 */
   S.positionRows=[]; S.posByDriver={}; S.intervalByDriver={};
   S.stints={}; S.stintsAll=[]; S.pits={}; S.weatherRows=[]; S.raceControl=[]; S.radio=[];
-  S.radioLoaded=false; S.rcLoaded=false; S.radioSeenMax=0;
+  S.radioLoaded=false; S.rcLoaded=false; S.rcComplete=false; S.radioSeenMax=0;
   S.locBuf={}; S.carBuf={}; S.playhead=0; S.dataEnd=0; S.lastDataAt=0;
   S.lastCarAt=0; S.carAllKey=null;
   S.follow=null; S.followChosen=false; S.lapsCache={}; S.lapsFetchedAt={}; S.lapsAll=null;
@@ -1902,7 +1946,7 @@ function applySnapshot(){
     return {date:new Date(base+r[0]*1000).toISOString(),category:r[1],flag:r[2],
       scope:r[3],sector:r[4],driver_number:r[5],lap_number:r[6],message:r[7]};
   });
-  S.rcLoaded=true;
+  S.rcLoaded=true; S.rcComplete=true;
   S.radio=SNAP.radio.map(function(r){
     return {date:new Date(base+r[0]*1000).toISOString(),driver_number:r[1],recording_url:r[2]};
   }).sort(function(a,b){return Date.parse(b.date)-Date.parse(a.date);});
@@ -2341,8 +2385,10 @@ function currentTime(){
 
 /* ---------- data refresh ----------
    節奏按 OpenF1 免費額度（約 30 req/min）設計：
-   每 15 秒 location+intervals；每 30 秒加 position+car_data；
-   每 60 秒 laps+radio；每 2 分鐘 weather/race_control/stints/pit/lapsAll。
+   每 15 秒 location+intervals+race_control 窗口（安全車狀態要快，
+   窗口查詢 payload 細）；每 30 秒加 position+car_data；
+   每 60 秒 laps+radio；每 2 分鐘 weather/race_control 全量/stints/pit/lapsAll。
+   合計約每分鐘 20 個請求，喺免費額度（約 30/min）之內。
    窗口大幅加闊，免費數據延遲幾十秒都仲有車喺地圖、儀表有數。 */
 function anchorTime(){ return S.live?Date.now():(S.dataEnd||(S.session?Date.parse(S.session.date_end):Date.now())); }
 function windowFrom(span,staleRef){
@@ -2365,8 +2411,25 @@ function pruneBuf(buf,cutoff){
 function carRows(rows){
   return rows.map(function(r){
     return {t:Date.parse(r.date),speed:r.speed,rpm:r.rpm,gear:r.n_gear,
-            throttle:r.throttle,brake:r.brake,drs:r.drs};
+            throttle:r.throttle,brake:r.brake,drs:r.drs,
+            /* 2026 Active Aero 模式暫時冇公開欄位；第日 OpenF1 加咗
+               欄位就即刻有得顯示，冇就如實寫冇公開數據，唔估模式 */
+            aero:(r.active_aero!=null?r.active_aero:
+                  (r.aero_mode!=null?r.aero_mode:r.active_aero_mode))};
   }).sort(function(a,b){return a.t-b.t;});
+}
+/* race_control 合併：全量 + 直播窗口增量去重排序，唔會俾舊回覆
+   蓋走窗口啱啱攞到嘅安全車訊息 */
+function mergeRaceControl(rows,complete){
+  var seen={}, out=[];
+  S.raceControl.concat(rows||[]).forEach(function(r){
+    var k=[r.date,r.category,r.flag,r.scope,r.sector,r.driver_number,
+           r.lap_number,r.message].join("|");
+    if(seen[k]) return; seen[k]=true; out.push(r);
+  });
+  out.sort(function(a,b){ return Date.parse(a.date)-Date.parse(b.date); });
+  S.raceControl=out; S.rcLoaded=true;
+  if(complete) S.rcComplete=true;
 }
 /* ---------- 估算電量模型（唔係真實 SOC）----------
    F1 / OpenF1 唔公開電池電量同 ERS 部署；呢度用公開 car_data
@@ -2667,7 +2730,7 @@ function refreshCycle(full){
         }).sort(function(a,b){return a.t-b.t;});
       }));
       jobs.push(job(function(){ return of1("race_control?session_key="+sk); },function(rows){
-        S.raceControl=rows; S.rcLoaded=true;
+        mergeRaceControl(rows,true);
       }));
       jobs.push(job(function(){ return of1("stints?session_key="+sk); },function(rows){
         S.stintsAll=rows; S.stints={};
@@ -2685,6 +2748,16 @@ function refreshCycle(full){
         rows.forEach(function(r){ (grouped[r.driver_number]=grouped[r.driver_number]||[]).push(r); });
         S.lapsAll=grouped;
       }));
+    }
+    if(S.live&&!slow){
+      /* 安全車狀態唔等 2 分鐘慢節奏：每個直播週期（正常 15 秒、
+         慳流量 45 秒）用時間窗口增量攞 race_control，合併去重。
+         窗口拉闊到 30 分鐘，免費數據延遲都接得住部署訊息；
+         失敗就保留舊狀態，下個週期再試，唔會扮冇安全車。 */
+      jobs.push(job(function(){
+        return of1("race_control?session_key="+sk+
+          win(Date.now()-1800000,Date.now()+300000));
+      },function(rows){ mergeRaceControl(rows,false); }));
     }
     /* 核心先行：排名/差距/GPS 一到即刻顯示，唔等埋 car_data、
        天氣、圈速呢啲次要請求——佢哋慢或者失敗都唔應該令成版空白。
@@ -2994,15 +3067,129 @@ function flagStateAt(t){
     if(rt>t) return;
     if(r.category==="Flag"){
       var f=(r.flag||"").toUpperCase();
-      if(r.scope==="Track") trackFlag={flag:f,t:rt};
+      if(r.scope==="Track"){ trackFlag={flag:f,t:rt,lap:r.lap_number};
+        /* 全場綠旗/賽道暢通之後，舊監察段黃旗當已解除，
+           避免漏咗段 CLEAR 訊息就永遠卡住黃旗 */
+        if(f==="GREEN"||f==="CLEAR") sectorFlags={};
+      }
       else if(r.scope==="Sector"&&r.sector!=null){
         if(f==="CLEAR"||f==="GREEN") delete sectorFlags[r.sector];
         else sectorFlags[r.sector]=f;
       }
     }
-    if(r.category==="SafetyCar") sc={message:r.message||"",t:rt};
+    if(r.category==="SafetyCar") sc={message:r.message||"",t:rt,lap:r.lap_number};
   });
   return {trackFlag:trackFlag,sectorFlags:sectorFlags,sc:sc};
+}
+function tt(zh,en){ return (window.PREFS&&PREFS.lang==="en")?en:zh; }
+/* 安全車訊息分類：OpenF1 寫法有 "SAFETY CAR DEPLOYED"、
+   "VIRTUAL SAFETY CAR DEPLOYED"、"VSC DEPLOYED"、"VSC ENDING"、
+   "SAFETY CAR IN THIS LAP" 等。VSC 唔一定有 VIRTUAL 字眼，
+   要認埋 VSC 縮寫，唔好將虛擬安全車誤報成實體安全車。 */
+function scClassify(msg){
+  msg=msg||"";
+  return {vsc:/\bVSC\b|VIRTUAL/i.test(msg),
+          deployed:/DEPLOYED/i.test(msg),
+          ending:/ENDING|IN THIS LAP/i.test(msg)};
+}
+/* 賽道狀態機（時刻 t，直播用而家、重播用重播時刻，唔劇透）：
+   優先次序 格仔旗 > 紅旗（除非之後出安全車帶隊重開）>
+   安全車/虛擬安全車出動或即將離場 > 全場黃旗 > 監察段黃旗 > 綠旗。
+   黃旗唔會蓋過安全車；安全車之後有綠旗/賽道暢通先算解除，
+   「即將離場/即將結束」同「出動中」分開顯示。 */
+function trackStatusAt(t){
+  var st=flagStateAt(t), tf=st.trackFlag, sc=st.sc;
+  var cls=sc?scClassify(sc.message):null;
+  var scLive=!!(sc&&(cls.deployed||cls.ending)&&
+    !(tf&&(tf.flag==="GREEN"||tf.flag==="CLEAR")&&tf.t>sc.t));
+  var sectors=Object.keys(st.sectorFlags).sort(function(a,b){return a-b;});
+  function lapText(lap,verb){
+    return lap?tt(" · 第 "+lap+" 圈"+verb," · lap "+lap):"";
+  }
+  if(tf&&tf.flag==="CHEQUERED"&&!(scLive&&sc.t>tf.t))
+    return {kind:"chequered",sectors:sectors,
+      label:tt("格仔旗 · 完賽","Chequered flag · Finished"),
+      short:tt("格仔旗 · 完賽","Chequered · Finished"),
+      detail:tt("賽事已完結","Session finished")};
+  if(tf&&tf.flag==="RED"&&!(scLive&&sc.t>tf.t))
+    return {kind:"red",sectors:sectors,
+      label:tt("紅旗 · 賽事暫停","Red flag · Session suspended")+lapText(tf.lap,""),
+      short:tt("紅旗","Red flag"),
+      detail:tt("車手返維修站等候","Cars return to the pit lane")};
+  if(scLive){
+    var name=cls.vsc?tt("虛擬安全車 VSC","Virtual safety car VSC")
+                    :tt("安全車 SC","Safety car SC");
+    if(cls.ending)
+      return {kind:"ending",vsc:cls.vsc,sectors:sectors,
+        label:name+(cls.vsc?tt(" 即將結束"," ending"):tt(" 即將離場"," coming in"))+
+          lapText(sc.lap,""),
+        short:(cls.vsc?"VSC":"SC")+(cls.vsc?tt(" 即將結束"," ending"):tt(" 即將離場"," in this lap")),
+        detail:cls.vsc?tt("即將回復綠旗","Green flag imminent")
+                      :tt("準備重新起步","Restart imminent")};
+    return {kind:cls.vsc?"vsc":"sc",vsc:cls.vsc,sectors:sectors,
+      label:name+tt(" 出動中"," deployed")+lapText(sc.lap,tt("出動","")),
+      short:name,
+      detail:cls.vsc?tt("全場減速至指定速度，差距凍結","Field slowed to delta pace, gaps frozen")
+                    :tt("全場跟安全車減速，差距拉近","Field bunched behind the safety car")};
+  }
+  if(tf&&(tf.flag==="YELLOW"||tf.flag==="DOUBLE YELLOW"))
+    return {kind:"yellow",sectors:sectors,
+      label:flagLabel(tf.flag)+tt(" · 賽道有事故，冇安全車"," · Incident on track, no safety car")+
+        lapText(tf.lap,""),
+      short:flagLabel(tf.flag),
+      detail:tt("全場減速，唔准超車","Slow down, no overtaking")};
+  if(sectors.length){
+    var shown=sectors.slice(0,3).join("、")+(sectors.length>3?tt(" 等",""):"");
+    var dbl=sectors.some(function(sec){return st.sectorFlags[sec]==="DOUBLE YELLOW";});
+    var fl=dbl?tt("雙黃旗","Double yellow"):tt("黃旗","Yellow flag");
+    return {kind:"sector",sectors:sectors,sectorFlags:st.sectorFlags,
+      label:tt("第 "+shown+" 監察段","Marshal sector "+sectors.slice(0,3).join(", "))+
+        fl+tt(" · 冇安全車"," · No safety car"),
+      short:fl,detail:tt("嗰段減速，唔准超車","Slow in that sector, no overtaking")};
+  }
+  if(tf&&(tf.flag==="GREEN"||tf.flag==="CLEAR")||sc)
+    return {kind:"green",sectors:sectors,
+      label:tt("綠旗 · 冇安全車","Green flag · No safety car"),
+      short:tt("綠旗 · 冇安全車","Green · No SC"),
+      detail:tt("賽道暢通","Track clear")};
+  return {kind:"none",sectors:sectors,
+    label:tt("賽道狀態未有數據","No track-status data yet"),
+    short:"—",detail:""};
+}
+/* 全分頁賽道狀態橫額：直播跟最新訊息、重播跟重播時刻（唔劇透）、
+   快照標明快照。固定高度，狀態轉換唔會推郁版面。 */
+function renderTrackBanner(){
+  var el=$("trackBanner"); if(!el) return;
+  var replay=typeof RP!=="undefined"&&RP.started;
+  var snap=typeof snapShowing==="function"&&snapShowing();
+  var t=replay?RP.t:(S.live?Date.now():currentTime());
+  var ctx=replay?(snap?tt("快照重播","Snapshot replay"):tt("重播","Replay"))
+    :(snap?tt("快照","Snapshot")
+      :(S.live?tt("直播","Live"):tt("最近一場","Latest session")));
+  var status;
+  if(!S.session||!S.rcLoaded){
+    status={kind:"none",label:tt("賽道狀態載入中…","Loading track status…"),
+      detail:tt("連接緊公開數據","Connecting to public data")};
+  }else if(!replay&&!S.live&&S.session&&Date.now()<Date.parse(S.session.date_start)){
+    status={kind:"green",label:tt("未開賽 · 冇安全車","Not started · No safety car"),
+      detail:tt("賽事未開始","Session has not started")};
+  }else{
+    status=trackStatusAt(t);
+    if(!S.rcComplete&&(status.kind==="green"||status.kind==="none")){
+      /* 只攞到窗口增量、未攞齊全量紀錄嗰陣，唔斷言冇安全車 */
+      status={kind:"checking",label:tt("賽道狀態確認中…","Checking track status…"),
+        detail:tt("攞緊完整旗號紀錄","Fetching full flag history")};
+    }
+  }
+  var sub=ctx+(status.detail?" · "+status.detail:"");
+  var sig=status.kind+"|"+status.label+"|"+sub;
+  if(el.dataset.sig!==sig){
+    el.dataset.sig=sig;
+    el.className="trackbanner tb-"+status.kind;
+    $("trackBannerMain").textContent=status.label;
+    $("trackBannerSub").textContent=sub;
+    el.setAttribute("aria-label",tt("賽道狀態：","Track status: ")+status.label+" · "+sub);
+  }
 }
 function flagLabel(f){
   var en=window.PREFS&&PREFS.lang==="en";
@@ -3024,25 +3211,26 @@ function renderWeatherFlagAt(t){
   }else{
     $("tempCell").textContent="—"; $("windCell").textContent="—"; $("rainCell").textContent="—";
   }
-  var st=flagStateAt(t);
+  var status=trackStatusAt(t);
+  var pillCls={green:"flag-GREEN",yellow:"flag-YELLOW",sector:"flag-YELLOW",
+    sc:"flag-SC",vsc:"flag-SC",ending:"flag-SC",red:"flag-RED",
+    chequered:"flag-CHEQUERED",none:"flag-none"}[status.kind]||"flag-none";
   var html="";
-  var scActive=st.sc&&/DEPLOYED|IN THIS LAP/i.test(st.sc.message)&&
-    (!st.trackFlag||st.sc.t>=st.trackFlag.t);
-  if(scActive){
-    var vsc=/VIRTUAL/i.test(st.sc.message);
-    html+='<span class="flagpill flag-SC">'+(vsc?"虛擬安全車 VSC":"安全車 SC")+'</span>';
-  }else if(st.trackFlag){
-    html+='<span class="flagpill flag-'+flagClass(st.trackFlag.flag)+'">'+esc(flagLabel(st.trackFlag.flag))+'</span>';
-  }
-  Object.keys(st.sectorFlags).sort().forEach(function(sec){
+  if(status.kind!=="sector")
+    html+='<span class="flagpill '+pillCls+'">'+esc(status.short)+'</span>';
+  var st=flagStateAt(t);
+  if(status.kind==="green"||status.kind==="red"||status.kind==="chequered")
+    st={sectorFlags:{}};
+  Object.keys(st.sectorFlags).sort(function(a,b){return a-b;}).forEach(function(sec){
     var f=st.sectorFlags[sec];
-    html+='<span class="flagpill sector flag-'+flagClass(f)+'">第'+esc(sec)+'段'+esc(flagLabel(f))+'</span>';
+    html+='<span class="flagpill sector flag-'+flagClass(f)+'">'+
+      esc(tt("第"+sec+"監察段","Sector "+sec))+esc(flagLabel(f))+'</span>';
   });
-  if(!html) html='<span class="flagpill flag-none">—</span>';
   if($("flagCell").dataset.html!==html){
     $("flagCell").dataset.html=html;
     $("flagCell").innerHTML=html;
   }
+  renderTrackBanner();
 }
 
 /* ---------- follow ---------- */
@@ -3144,8 +3332,7 @@ function renderCockpit(sample,socInfo){
     $("ckRpm").style.width="0%"; $("ckRpmVal").textContent="";
     $("ckThrottle").style.width="0%"; $("ckThrottleVal").textContent="—";
     $("ckBrake").style.width="0%"; $("ckBrakeVal").textContent="—";
-    $("ckDrs").textContent="冇數據";
-    if($("drsRow"))$("drsRow").style.display="none";
+    renderAero(null);
     return;
   }
   $("ckSpeed").textContent=sample.speed!=null?Math.round(sample.speed):"—";
@@ -3157,8 +3344,30 @@ function renderCockpit(sample,socInfo){
   $("ckThrottle").style.width=th+"%"; $("ckThrottleVal").textContent=Math.round(th)+"%";
   var br=sample.brake!=null?sample.brake:0; if(br<=1&&br>0)br=br*100;
   $("ckBrake").style.width=br+"%"; $("ckBrakeVal").textContent=br>0?"踩緊":"—";
-  $("ckDrs").textContent=sample.drs==null?"冇數據（2026 新例）":(sample.drs>=10?"開咗":"未開");
-  if($("drsRow"))$("drsRow").style.display=sample.drs==null?"none":"";
+  renderAero(sample);
+}
+/* Active Aero（2026 取代 DRS）：OpenF1 未公開每部車 Corner / Straight
+   Mode，冇欄位就如實寫冇公開數據，唔用速度/油門估模式扮真數據。
+   第日有 aero 欄位就顯示真模式；舊 drs 欄位若再有值，只作謹慎
+   推斷並標明未確認。 */
+function renderAero(sample){
+  var el=$("ckAero"); if(!el) return;
+  var txt, on=false;
+  if(sample&&sample.aero!=null&&sample.aero!==""){
+    var a=String(sample.aero);
+    if(/straight|low/i.test(a)){ txt="Straight Mode"; on=true; }
+    else if(/corner|high/i.test(a)){ txt="Corner Mode"; }
+    else txt=tt("模式欄位：","Mode field: ")+a;
+  }else if(sample&&sample.drs!=null){
+    on=sample.drs>=10;
+    txt=(on?tt("疑似 Straight Mode","Likely Straight Mode")
+           :tt("疑似 Corner Mode","Likely Corner Mode"))+
+        tt("（drs 欄位 = "," (drs field = ")+sample.drs+tt("，未確認）",", unconfirmed)");
+  }else{
+    txt=tt("冇公開數據","No public data");
+  }
+  if(el.textContent!==txt) el.textContent=txt;
+  el.className="aeroval"+(on?" on":" muted");
 }
 function renderDriverCardAt(t,intervalOverride){
   var num=S.follow, el=$("driverCard");
@@ -3541,6 +3750,7 @@ function updateReplayUI(){
     $("syncBarText").textContent=(typeof snapShowing==="function"&&snapShowing())
       ?"快照重播：全頁同步顯示 "+hktTimeFmt.format(RP.t)+" HKT 時刻（內嵌快照，資料時間 "+snapTimeText()+"），唔會劇透之後嘅賽況。"
       :"重播模式：全頁同步顯示 "+hktTimeFmt.format(RP.t)+" HKT 時刻，唔會劇透之後嘅賽況。";
+  if(window.renderTrackBanner) renderTrackBanner();
   renderHeader();
 }
 function rpChunkIndex(t){ return Math.floor((t-RP.start)/RP.chunkLen); }
@@ -3780,9 +3990,11 @@ function buildEvents(){
     var t=Date.parse(r.date), msg=r.message||"";
     if(r.category==="SafetyCar"){
       if(/DEPLOYED/i.test(msg))
-        events.push({t:t,kind:"sc",major:true,label:(/VIRTUAL/i.test(msg)?"虛擬安全車":"安全車")+"出動"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
+        events.push({t:t,kind:"sc",major:true,label:(scClassify(msg).vsc?"虛擬安全車 VSC":"安全車 SC")+"出動"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
       else if(/ENDING|IN THIS LAP/i.test(msg))
-        events.push({t:t,kind:"sc",major:true,label:(/VIRTUAL/i.test(msg)?"虛擬安全車":"安全車")+"即將離場"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
+        events.push({t:t,kind:"sc",major:true,label:scClassify(msg).vsc
+          ?"虛擬安全車 VSC 即將結束"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")
+          :"安全車 SC 即將離場"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
     }else if(r.category==="Flag"){
       var f=(r.flag||"").toUpperCase();
       if(r.scope==="Track"&&f!=="CLEAR")
@@ -3790,9 +4002,9 @@ function buildEvents(){
           label:flagLabel(f)+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
       else if(r.scope==="Sector"&&(f==="YELLOW"||f==="DOUBLE YELLOW"))
         events.push({t:t,kind:"flag",major:true,
-          label:"第"+r.sector+"段"+flagLabel(f)+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
+          label:"第"+r.sector+"監察段"+flagLabel(f)+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
     }else if(/DRS ENABLED/i.test(msg)){
-      events.push({t:t,kind:"flag",major:false,label:"DRS 啟用"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
+      events.push({t:t,kind:"flag",major:false,label:"DRS 啟用（舊制）"+(r.lap_number?"（第 "+r.lap_number+" 圈）":"")});
     }
   });
   Object.keys(S.pits).forEach(function(num){
@@ -4371,6 +4583,7 @@ function fmtCountdown(ms){
 }
 var statusSig="";
 function renderStatus(){
+  if(window.renderTrackBanner) renderTrackBanner();
   var el=$("statusState"); if(!el) return;
   var next=nextSessionInfo();
   var state, detail="";
