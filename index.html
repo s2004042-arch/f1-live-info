@@ -2219,12 +2219,10 @@ function renderSnapshotJolpica(){
       }).join("")+"</table>";
   }
   if(!(typeof jolState!=="undefined"&&jolState.schedule&&jolState.schedule.loaded)&&
-     !(typeof SCHED!=="undefined"&&SCHED.races)){
+     !(typeof SCHED!=="undefined"&&SCHED.rendered)){
     mark("schedule");
-    renderSchedule(SNAP.jolSched.races,SNAP.jolSched.season,false,
-      L("快照賽程，資料時間 ","Snapshot schedule as of ")+snapTimeText()+
-      L("；2026 賽季已完結，下一季賽程公布後連到即時來源會自動顯示。",
-        "; the 2026 season is over — next season will appear once published and connected."));
+    /* 賽程用內嵌 2027 官方時間，唔跟快照停留喺 2026 完季賽程 */
+    renderSchedule(EMBED2027,"2027",true,EMBED2027_NOTE());
   }
 }
 
@@ -3748,9 +3746,10 @@ function jolSection(name,elId,loader){
       if(attempt<3&&!(e&&e.code===429)) return sleep(attempt*2500).then(tryOnce);
       st.loading=false;
       if(name==="schedule"&&SCHED.races){
-        /* 有快取/快照賽程就保留顯示，唔好俾錯誤訊息冚走 */
-        renderSchedule(SCHED.races,SCHED.season,false,
-          (st.snapshot&&snapShowing())
+        /* 有快取/內嵌賽程就保留顯示，唔好俾錯誤訊息冚走 */
+        renderSchedule(SCHED.races,SCHED.season,SCHED.embedded,
+          SCHED.embedded?EMBED2027_NOTE()
+          :(st.snapshot&&snapShowing())
             ?"呢部裝置嘅瀏覽器未能讀取即時數據（可能係瀏覽器政策或跨站限制），以下係快照賽程，資料時間 "+snapTimeText()+"，會自動再試。"
             :"顯示緊上次快取嘅賽程，暫時更新唔到，稍後會自動再試。");
         return;
@@ -3832,22 +3831,42 @@ var SESSION_FIELDS=[
   ["SprintQualifying","衝刺排位"],["Sprint","衝刺賽"],["Qualifying","排位賽"]
 ];
 function raceSessions(r){
+  /* 冇 time 嘅節次只得日期：t 只用嚟排序/顯示日期（香港午夜），
+     hasTime=false，唔可以當確切開賽時間倒數或加入日曆。 */
   var out=[];
   SESSION_FIELDS.forEach(function(f){
     var s=r[f[0]];
-    if(s&&s.date) out.push({label:f[1],t:Date.parse(s.date+"T"+(s.time||"12:00:00Z")),hasTime:!!s.time});
+    if(s&&s.date) out.push({label:f[1],
+      t:s.time?Date.parse(s.date+"T"+s.time):Date.parse(s.date+"T00:00:00+08:00"),
+      hasTime:!!s.time,endT:null});
   });
-  out.push({label:"正賽",t:r.time?Date.parse(r.date+"T"+r.time):Date.parse(r.date+"T12:00:00Z"),hasTime:!!r.time});
+  out.push({label:r.raceLabel||"正賽",
+    t:r.time?Date.parse(r.date+"T"+r.time):Date.parse(r.date+"T00:00:00+08:00"),
+    hasTime:!!r.time,
+    endT:r.endDate?Date.parse(r.endDate+"T23:59:59+08:00"):null});
   return out.sort(function(a,b){return a.t-b.t;});
 }
-var SCHED={races:null,season:null};
+/* 2027 官方賽程內嵌快照：Formula 1 2026-12-09 公佈衝刺賽/排位賽/正賽
+   當地開賽時間，換算 UTC 儲存、顯示香港時間。練習賽時間官方表未列，
+   唔作時間；季前測試 2027-02-24–27 巴林，每日運行時間待定（只得日期）。
+   資料來源（Jolpica）更新到 2027 後會自動用返來源賽程（含練習賽）。 */
+var EMBED2027=[{"season":"2027","round":"T","raceName":"季前測試 Pre-Season Testing","raceLabel":"測試日","isTesting":true,"date":"2027-02-24","endDate":"2027-02-27","Circuit":{"circuitName":"Bahrain International Circuit","Location":{"locality":"Sakhir","country":"Bahrain"}}},{"season":"2027","round":"1","raceName":"Bahrain Grand Prix","Circuit":{"circuitName":"Bahrain International Circuit","Location":{"locality":"Sakhir","country":"Bahrain"}},"date":"2027-03-14","time":"15:00:00Z","Sprint":{"date":"2027-03-13","time":"12:00:00Z"},"Qualifying":{"date":"2027-03-13","time":"16:00:00Z"}},{"season":"2027","round":"2","raceName":"Saudi Arabian Grand Prix","Circuit":{"circuitName":"Jeddah Corniche Circuit","Location":{"locality":"Jeddah","country":"Saudi Arabia"}},"date":"2027-03-21","time":"18:00:00Z","Qualifying":{"date":"2027-03-20","time":"17:00:00Z"}},{"season":"2027","round":"3","raceName":"Australian Grand Prix","Circuit":{"circuitName":"Albert Park Grand Prix Circuit","Location":{"locality":"Melbourne","country":"Australia"}},"date":"2027-04-04","time":"05:00:00Z","Sprint":{"date":"2027-04-03","time":"01:00:00Z"},"Qualifying":{"date":"2027-04-03","time":"05:00:00Z"}},{"season":"2027","round":"4","raceName":"Japanese Grand Prix","Circuit":{"circuitName":"Suzuka Circuit","Location":{"locality":"Suzuka","country":"Japan"}},"date":"2027-04-11","time":"06:00:00Z","Sprint":{"date":"2027-04-10","time":"02:00:00Z"},"Qualifying":{"date":"2027-04-10","time":"06:00:00Z"}},{"season":"2027","round":"5","raceName":"Chinese Grand Prix","Circuit":{"circuitName":"Shanghai International Circuit","Location":{"locality":"Shanghai","country":"China"}},"date":"2027-04-18","time":"07:00:00Z","Qualifying":{"date":"2027-04-17","time":"08:00:00Z"}},{"season":"2027","round":"6","raceName":"Miami Grand Prix","Circuit":{"circuitName":"Miami International Autodrome","Location":{"locality":"Miami","country":"USA"}},"date":"2027-05-02","time":"20:00:00Z","Qualifying":{"date":"2027-05-01","time":"20:00:00Z"}},{"season":"2027","round":"7","raceName":"Canadian Grand Prix","Circuit":{"circuitName":"Circuit Gilles Villeneuve","Location":{"locality":"Montreal","country":"Canada"}},"date":"2027-05-23","time":"19:00:00Z","Sprint":{"date":"2027-05-22","time":"16:00:00Z"},"Qualifying":{"date":"2027-05-22","time":"20:00:00Z"}},{"season":"2027","round":"8","raceName":"Monaco Grand Prix","Circuit":{"circuitName":"Circuit de Monaco","Location":{"locality":"Monte Carlo","country":"Monaco"}},"date":"2027-06-06","time":"13:00:00Z","Sprint":{"date":"2027-06-05","time":"10:00:00Z"},"Qualifying":{"date":"2027-06-05","time":"14:00:00Z"}},{"season":"2027","round":"9","raceName":"Portuguese Grand Prix","Circuit":{"circuitName":"Autódromo Internacional do Algarve","Location":{"locality":"Portimão","country":"Portugal"}},"date":"2027-06-20","time":"14:00:00Z","Qualifying":{"date":"2027-06-19","time":"15:00:00Z"}},{"season":"2027","round":"10","raceName":"British Grand Prix","Circuit":{"circuitName":"Silverstone Circuit","Location":{"locality":"Silverstone","country":"UK"}},"date":"2027-07-04","time":"14:00:00Z","Sprint":{"date":"2027-07-03","time":"11:00:00Z"},"Qualifying":{"date":"2027-07-03","time":"15:00:00Z"}},{"season":"2027","round":"11","raceName":"Austrian Grand Prix","Circuit":{"circuitName":"Red Bull Ring","Location":{"locality":"Spielberg","country":"Austria"}},"date":"2027-07-11","time":"13:00:00Z","Qualifying":{"date":"2027-07-10","time":"14:00:00Z"}},{"season":"2027","round":"12","raceName":"Belgian Grand Prix","Circuit":{"circuitName":"Circuit de Spa-Francorchamps","Location":{"locality":"Spa","country":"Belgium"}},"date":"2027-07-25","time":"13:00:00Z","Qualifying":{"date":"2027-07-24","time":"14:00:00Z"}},{"season":"2027","round":"13","raceName":"Hungarian Grand Prix","Circuit":{"circuitName":"Hungaroring","Location":{"locality":"Budapest","country":"Hungary"}},"date":"2027-08-01","time":"13:00:00Z","Qualifying":{"date":"2027-07-31","time":"14:00:00Z"}},{"season":"2027","round":"14","raceName":"Italian Grand Prix","Circuit":{"circuitName":"Autodromo Nazionale di Monza","Location":{"locality":"Monza","country":"Italy"}},"date":"2027-09-05","time":"13:00:00Z","Sprint":{"date":"2027-09-04","time":"10:00:00Z"},"Qualifying":{"date":"2027-09-04","time":"14:00:00Z"}},{"season":"2027","round":"15","raceName":"Spanish Grand Prix","Circuit":{"circuitName":"Madring","Location":{"locality":"Madrid","country":"Spain"}},"date":"2027-09-12","time":"13:00:00Z","Qualifying":{"date":"2027-09-11","time":"14:00:00Z"}},{"season":"2027","round":"16","raceName":"Azerbaijan Grand Prix","Circuit":{"circuitName":"Baku City Circuit","Location":{"locality":"Baku","country":"Azerbaijan"}},"date":"2027-09-26","time":"11:00:00Z","Qualifying":{"date":"2027-09-25","time":"12:00:00Z"}},{"season":"2027","round":"17","raceName":"Turkish Grand Prix","Circuit":{"circuitName":"Istanbul Park","Location":{"locality":"Istanbul","country":"Türkiye"}},"date":"2027-10-03","time":"12:00:00Z","Qualifying":{"date":"2027-10-02","time":"13:00:00Z"}},{"season":"2027","round":"18","raceName":"Singapore Grand Prix","Circuit":{"circuitName":"Marina Bay Street Circuit","Location":{"locality":"Singapore","country":"Singapore"}},"date":"2027-10-10","time":"12:00:00Z","Qualifying":{"date":"2027-10-09","time":"13:00:00Z"}},{"season":"2027","round":"19","raceName":"United States Grand Prix","Circuit":{"circuitName":"Circuit of the Americas","Location":{"locality":"Austin","country":"USA"}},"date":"2027-10-24","time":"20:00:00Z","Qualifying":{"date":"2027-10-23","time":"21:00:00Z"}},{"season":"2027","round":"20","raceName":"Mexico City Grand Prix","Circuit":{"circuitName":"Autódromo Hermanos Rodríguez","Location":{"locality":"Mexico City","country":"Mexico"}},"date":"2027-10-31","time":"20:00:00Z","Qualifying":{"date":"2027-10-30","time":"21:00:00Z"}},{"season":"2027","round":"21","raceName":"São Paulo Grand Prix","Circuit":{"circuitName":"Autódromo José Carlos Pace","Location":{"locality":"São Paulo","country":"Brazil"}},"date":"2027-11-07","time":"17:00:00Z","Sprint":{"date":"2027-11-06","time":"14:00:00Z"},"Qualifying":{"date":"2027-11-06","time":"18:00:00Z"}},{"season":"2027","round":"22","raceName":"Las Vegas Grand Prix","Circuit":{"circuitName":"Las Vegas Strip Circuit","Location":{"locality":"Las Vegas","country":"USA"}},"date":"2027-11-21","time":"04:00:00Z","Qualifying":{"date":"2027-11-20","time":"04:00:00Z"}},{"season":"2027","round":"23","raceName":"Qatar Grand Prix","Circuit":{"circuitName":"Lusail International Circuit","Location":{"locality":"Lusail","country":"Qatar"}},"date":"2027-12-05","time":"16:00:00Z","Sprint":{"date":"2027-12-04","time":"14:00:00Z"},"Qualifying":{"date":"2027-12-04","time":"18:00:00Z"}},{"season":"2027","round":"24","raceName":"Abu Dhabi Grand Prix","Circuit":{"circuitName":"Yas Marina Circuit","Location":{"locality":"Abu Dhabi","country":"UAE"}},"date":"2027-12-12","time":"13:00:00Z","Sprint":{"date":"2027-12-11","time":"10:00:00Z"},"Qualifying":{"date":"2027-12-11","time":"14:00:00Z"}}];
+var EMBED2027_NOTE=function(){ return L(
+  "2027 官方開賽時間（Formula 1 2026-12-09 公佈，香港時間）；官方表只列衝刺賽/排位賽/正賽，練習賽時間未列。季前測試 2月24–27日巴林，每日運行時間待定。資料來源更新到 2027 後會自動切換。",
+  "Official 2027 start times (published by Formula 1 on 2026-12-09, HKT); the official table lists Sprint/Qualifying/Race only, practice times not yet listed. Pre-season testing 24-27 Feb in Bahrain, daily running times TBC. Will switch to the data source once it publishes 2027."); };
+var SCHED=(Date.now()<Date.parse("2027-12-13T00:00:00Z"))
+  ?{races:EMBED2027,season:"2027",embedded:true,rendered:false}
+  :{races:null,season:null,embedded:false,rendered:false};
 function renderSchedule(races,season,isNextSeason,note){
-  SCHED.races=races; SCHED.season=season;
-  try{ localStorage.setItem("f1pub-sched-v1",JSON.stringify({races:races,season:season,at:Date.now()})); }catch(e){}
+  SCHED.races=races; SCHED.season=season; SCHED.rendered=true;
+  SCHED.embedded=(races===EMBED2027);
+  if(!SCHED.embedded) try{ localStorage.setItem("f1pub-sched-v1",JSON.stringify({races:races,season:season,at:Date.now()})); }catch(e){}
   var now=Date.now();
   var nextSessionT=Infinity;
   races.forEach(function(r){
-    raceSessions(r).forEach(function(s){ if(s.t>now&&s.t<nextSessionT) nextSessionT=s.t; });
+    /* 「下一節」只標有確切時間嘅節次；只得日期嘅（例如季前測試）
+       唔當確切時間。 */
+    raceSessions(r).forEach(function(s){ if(s.hasTime&&s.t>now&&s.t<nextSessionT) nextSessionT=s.t; });
   });
   var nextRaceFound=false;
   $("schedTitle").innerHTML=esc(season)+" 賽程"+(isNextSeason?"（下一季）":"")+
@@ -3856,33 +3875,50 @@ function renderSchedule(races,season,isNextSeason,note){
   $("scheduleList").innerHTML=races.map(function(r){
     var sessions=raceSessions(r);
     var raceT=sessions[sessions.length-1].t;
-    var past=raceT<now-3*3600000;
+    var past=(sessions[sessions.length-1].endT||raceT+3*3600000)<now;
     var isNext=!past&&!nextRaceFound; if(isNext)nextRaceFound=true;
     var sessHTML="";
     if(!past){
       sessHTML='<div class="sessions">'+sessions.map(function(s){
         var isNextSess=s.t===nextSessionT;
         return '<span class="sess'+(isNextSess?" nextsess":"")+'"><b>'+esc(s.label)+'</b> '+
-          '<span class="num">'+hktDateFmt.format(s.t)+" "+
+          '<span class="num">'+hktDateFmt.format(s.t)+
+          (s.endT?"–"+hktDateFmt.format(s.endT):"")+" "+
           (s.hasTime?hktTimeFmt.format(s.t).slice(0,5):"時間待定")+'</span>'+
           (isNextSess?'<span class="nexttag">下一節</span>':"")+'</span>';
       }).join("")+'</div>';
     }
     return '<div class="schedrow'+(past?" past":"")+(isNext?" next":"")+'">'+
-      '<div class="rnd num">R'+esc(r.round)+'</div>'+
+      '<div class="rnd num">'+(r.isTesting?"測試":"R"+esc(r.round))+'</div>'+
       '<div class="info"><div class="name">'+esc(r.raceName)+(isNext?'<span class="nexttag">下一場</span>':"")+'</div>'+
       '<div class="circ">'+esc(r.Circuit.circuitName)+' · '+esc(r.Circuit.Location.locality)+', '+esc(r.Circuit.Location.country)+'</div></div>'+
-      '<div class="when num">'+hktDateFmt.format(raceT)+'<br>'+(r.time?hktTimeFmt.format(raceT).slice(0,5)+" HKT 正賽":"正賽時間待定")+'</div>'+
-      (!past?'<button class="icsbtn" data-ics="'+esc(r.round)+'">加入日曆</button>':"")+
+      '<div class="when num">'+hktDateFmt.format(raceT)+
+      (r.endDate?"–"+hktDateFmt.format(Date.parse(r.endDate+"T00:00:00+08:00")):"")+'<br>'+
+      (r.time?hktTimeFmt.format(raceT).slice(0,5)+" HKT 正賽":(r.isTesting?"時間待定":"正賽時間待定"))+'</div>'+
+      (!past&&sessions.some(function(s){return s.hasTime;})
+        ?'<button class="icsbtn" data-ics="'+esc(r.round)+'">加入日曆</button>':"")+
       sessHTML+'</div>';
   }).join("");
 }
 function loadSchedule(){
+  var shown=false;
   try{
     var cached=JSON.parse(localStorage.getItem("f1pub-sched-v1")||"null");
-    if(cached&&cached.races&&cached.races.length&&!SCHED.races)
-      renderSchedule(cached.races,cached.season,false,"顯示緊上次快取嘅賽程，更新緊…");
+    if(cached&&cached.races&&cached.races.length){
+      var cNow=Date.now();
+      var cAllPast=cached.races.every(function(r){
+        var ss=raceSessions(r); return (ss[ss.length-1].endT||ss[ss.length-1].t+3*3600000)<cNow;
+      });
+      if(!cAllPast){
+        renderSchedule(cached.races,cached.season,false,"顯示緊上次快取嘅賽程，更新緊…");
+        shown=true;
+      }
+    }
   }catch(e){}
+  /* 未有可用快取（或快取已完季）：即刻顯示內嵌 2027 官方賽程，
+     倒數唔使等網絡；來源有 2027 後下面會換走。 */
+  if(!shown&&SCHED.embedded&&!SCHED.rendered)
+    renderSchedule(EMBED2027,"2027",true,EMBED2027_NOTE());
   return jol("current.json?limit=30").then(function(d){
     var races=d.MRData.RaceTable.Races||[];
     var season=d.MRData.RaceTable.season;
@@ -3895,10 +3931,13 @@ function loadSchedule(){
       return jol(nextSeason+".json?limit=30").then(function(d2){
         var races2=d2.MRData.RaceTable.Races||[];
         if(races2.length){ renderSchedule(races2,nextSeason,true); return; }
+        /* 來源未公布下一季：用內嵌官方賽程（2027），唔好停留喺完季賽程 */
+        if(nextSeason===2027){ renderSchedule(EMBED2027,"2027",true,EMBED2027_NOTE()); return; }
         if(races.length) renderSchedule(races,season,false,
           season+" 賽季已完結；"+nextSeason+" 賽程暫時未喺資料來源公布，公布後呢度會自動顯示下一季。");
         else $("scheduleList").innerHTML='<div class="empty">未有賽程資料。</div>';
       }).catch(function(){
+        if(nextSeason===2027){ renderSchedule(EMBED2027,"2027",true,EMBED2027_NOTE()); return; }
         if(races.length){ renderSchedule(races,season,false,
           season+" 賽季已完結；下一季賽程暫時攞唔到，稍後會自動再試。"); return; }
         throw new Error("schedule unavailable");
@@ -4781,13 +4820,23 @@ $("prefFavGo").addEventListener("click",function(){
 
 /* 狀態卡：直播 / 下一節倒數 / 重播入口；錯誤只喺呢度同 banner 講一次 */
 function nextSessionInfo(){
-  var now=Date.now(), best=null;
+  /* exact：有確切開賽時間，先可以倒數到時分秒；
+     dateOnly：只得日期（例如季前測試），只講日期同約幾多日，
+     標明時間待定，唔可以拎預設時間當確切時間。 */
+  var now=Date.now(), exact=null, dateOnly=null;
   if(SCHED.races) SCHED.races.forEach(function(r){
     raceSessions(r).forEach(function(sess){
-      if(sess.t>now&&(!best||sess.t<best.t)) best={t:sess.t,label:r.raceName+" · "+sess.label};
+      if(sess.hasTime){
+        if(sess.t>now&&(!exact||sess.t<exact.t))
+          exact={t:sess.t,label:r.raceName+" · "+sess.label};
+      }else if((sess.endT||sess.t+86400000)>now&&(!dateOnly||sess.t<dateOnly.t)){
+        dateOnly={t:sess.t,endT:sess.endT,label:r.raceName+" · "+sess.label};
+      }
     });
   });
-  return best;
+  if(dateOnly&&exact&&dateOnly.t>=exact.t) dateOnly=null;
+  if(!exact&&!dateOnly) return null;
+  return {exact:exact,dateOnly:dateOnly};
 }
 function fmtCountdown(ms){
   var s=Math.max(0,Math.floor(ms/1000));
@@ -4865,7 +4914,7 @@ function renderStatus(){
   }
   document.body.classList.toggle("islive",!!S.live&&!RP.started);
   if(window.updateOfflineUI)updateOfflineUI();
-  var sig=state+"|"+detail+"|"+snapActive+"|"+S.everLoaded+"|"+(next?next.t+next.label:"")+"|"+PREFS.lang+"|"+S.libMode+"|"+PREFS.favDriver+
+  var sig=state+"|"+detail+"|"+snapActive+"|"+S.everLoaded+"|"+(next?((next.exact?next.exact.t+next.exact.label:"")+(next.dateOnly?next.dateOnly.t+next.dateOnly.label:"")):"")+"|"+PREFS.lang+"|"+S.libMode+"|"+PREFS.favDriver+
     "|"+S.errorStreak+"|"+S.lastSuccessAt+"|"+S.live+"|"+S.nextRefreshAt+"|"+(S.probe||"")+
     "|"+(S.errorStreak>0?Math.floor(Date.now()/5000):0);
   if(sig!==statusSig){
@@ -4874,10 +4923,23 @@ function renderStatus(){
     /* fetch 失敗嗰陣俾條直接測試連結：開到一大堆 JSON 即係
        主機連得到，問題喺跨站讀取嗰邊；開唔到先係真連唔到。 */
     var testLink="";
-    $("statusDetail").innerHTML=esc(detail)+testLink+
-      (next&&!S.live?'<br>'+L("下一節：","Next session: ")+esc(next.label)+" · "+
-        hktDateFmt.format(next.t)+" "+hktTimeFmt.format(next.t).slice(0,5)+' HKT · '+
-        L("仲有 ","in ")+'<span class="count" id="statusCount">'+fmtCountdown(next.t-Date.now())+"</span>":"");
+    var nextHTML="";
+    if(next&&!S.live){
+      if(next.dateOnly){
+        var dDays=Math.max(0,Math.ceil((next.dateOnly.t-Date.now())/86400000));
+        nextHTML+='<br>'+L("下一節（只得日期）：","Next (date only): ")+esc(next.dateOnly.label)+" · "+
+          hktDateFmt.format(next.dateOnly.t)+
+          (next.dateOnly.endT?"–"+hktDateFmt.format(next.dateOnly.endT):"")+" · "+
+          L("時間待定","time TBC")+" · "+
+          (dDays>0?L("仲有約 "+dDays+" 日","in about "+dDays+"d"):L("進行中/今日開始","starting today / under way"));
+      }
+      if(next.exact){
+        nextHTML+='<br>'+L("下一節：","Next session: ")+esc(next.exact.label)+" · "+
+          hktDateFmt.format(next.exact.t)+" "+hktTimeFmt.format(next.exact.t).slice(0,5)+' HKT · '+
+          L("仲有 ","in ")+'<span class="count" id="statusCount">'+fmtCountdown(next.exact.t-Date.now())+"</span>";
+      }
+    }
+    $("statusDetail").innerHTML=esc(detail)+testLink+nextHTML;
     $("statusLatest").style.display=S.libMode?"":"none";
     $("statusRetry").style.display=S.errorStreak>0?"":"none";
     if(S.errorStreak>0&&S.nextRefreshAt>Date.now()){
@@ -4889,7 +4951,7 @@ function renderStatus(){
     $("statusFollow").textContent=fav?L("跟住 ","Follow ")+fav.name_acronym:L("跟住我嘅車手","Follow my driver");
   }else{
     var c=$("statusCount");
-    if(c&&next) c.textContent=fmtCountdown(next.t-Date.now());
+    if(c&&next&&next.exact) c.textContent=fmtCountdown(next.exact.t-Date.now());
     var rc=$("retryCount");
     if(rc) rc.textContent=Math.max(0,Math.ceil((S.nextRefreshAt-Date.now())/1000));
   }
